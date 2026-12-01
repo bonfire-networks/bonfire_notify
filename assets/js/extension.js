@@ -1,4 +1,4 @@
-import { PWAUtils } from "./pwa-utils";
+import { PWAUtils } from "bonfire_ui_common/assets/js/pwa_utils.js";
 
 let NotifyHooks = {};
 
@@ -255,18 +255,10 @@ NotifyHooks.PushSettingsHook = {
   }
 };
 
-// the card's ✕ is for good on this device: the settings page is where to turn push on later
-const APP_BANNER_DISMISSED = 'app-banner-dismissed';
+// the push row's ✕ is for good on this device: the settings page is where to turn push on later
+const PUSH_ROW_DISMISSED = 'app-banner-push-dismissed';
 // long enough to read the "enabled" or "blocked" line the push row shows before it goes
 const PUSH_SETTLE_MS = 4000;
-
-function stored(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch (_e) {
-    return null;
-  }
-}
 
 // Only where the browser can still ask (never asked, push available), so the card never offers what can't work. iOS has PushManager only inside the installed app, which keeps the push row out of Safari tabs.
 function pushPromptable() {
@@ -276,25 +268,17 @@ function pushPromptable() {
     'PushManager' in window;
 }
 
-// Works out which rows of `Bonfire.Notify.AppBannerLive` apply on this device and sends them, since only the browser knows
-NotifyHooks.AppBannerHook = {
+// Works out whether `Bonfire.Notify.AppBannerPushRowLive` (a row of the app card) applies on this device and sends it, since only the browser knows
+NotifyHooks.AppBannerPushRowHook = {
   mounted() {
-    if (stored(APP_BANNER_DISMISSED)) return;
+    if (PWAUtils.dismissed(PUSH_ROW_DISMISSED)) return;
 
-    this.prompt = null;
-    this.unsubscribeInstallable = PWAUtils.onInstallable((prompt) => {
-      this.prompt = prompt;
-      this.sendRows();
-    });
     this.sendRows();
 
     this.onClick = (e) => {
-      if (e.target.closest('[data-app-banner-install]')) return PWAUtils.promptInstall();
-      if (!e.target.closest('[data-app-banner-dismiss]')) return;
-      try {
-        localStorage.setItem(APP_BANNER_DISMISSED, Date.now().toString());
-      } catch (_e) {}
-      this.pushEventTo(this.el, 'rows', {});
+      if (!e.target.closest('[data-app-banner-dismiss="push"]')) return;
+      PWAUtils.dismiss(PUSH_ROW_DISMISSED);
+      this.pushEventTo(this.el, 'push_row', {});
     };
     this.el.addEventListener('click', this.onClick);
 
@@ -322,15 +306,11 @@ NotifyHooks.AppBannerHook = {
   },
 
   sendRows() {
-    if (stored(APP_BANNER_DISMISSED)) return;
-
-    const ios = PWAUtils.isIOS();
-    const install = !PWAUtils.isPWAMode() && (ios || !!this.prompt);
     // where the page already offers push (settings, the getting-started step) the card doesn't offer it twice. Our own push row doesn't count
     const otherOffer = [...document.querySelectorAll('[phx-hook="PushSettingsHook"]')].some((el) => !this.el.contains(el));
-    const push = pushPromptable() && !otherOffer && !this.pushUnsupported;
+    const push = !PWAUtils.dismissed(PUSH_ROW_DISMISSED) && pushPromptable() && !otherOffer && !this.pushUnsupported;
 
-    this.pushEventTo(this.el, 'rows', { install, ios, push });
+    this.pushEventTo(this.el, 'push_row', { push });
   },
 
   settle() {
@@ -340,7 +320,6 @@ NotifyHooks.AppBannerHook = {
 
   destroyed() {
     this.gone = true;
-    this.unsubscribeInstallable?.();
     this.el.removeEventListener('click', this.onClick);
     window.removeEventListener('bonfire:push:changed', this.onPushChanged);
     window.removeEventListener('bonfire:push:unsupported', this.onPushUnsupported);

@@ -1,0 +1,28 @@
+{!-- `data-app-banner-row` only while it applies, which is what shows the card around it --}
+<div
+  id="app-banner-push-row"
+  phx-hook="AppBannerPushRowHook"
+  phx-target={@myself}
+  data-app-banner-row={@push}
+  data-app-banner-offer={@push}
+  class={"flex items-center gap-2 py-1", hidden: !@push}
+>
+  <div :if={@push} class="flex-1 min-w-0">
+    <StatefulComponent
+      module={Bonfire.Notify.Settings.PushNotificationsLive}
+      id="app-banner-push-settings"
+      variant={:compact}
+      embedded
+      wrap={false}
+    />
+  </div>
+  <button
+    :if={@push}
+    data-app-banner-dismiss="push"
+    type="button"
+    class="btn btn-ghost btn-sm btn-square text-subtle"
+    aria-label={l("Dismiss")}
+  >
+    <#Icon iconify="ph:x-duotone" class="size-4" />
+  </button>
+</div>

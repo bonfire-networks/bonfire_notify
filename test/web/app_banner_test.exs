@@ -1,9 +1,9 @@
 defmodule Bonfire.Notify.AppBannerTest do
-  @moduledoc "The bottom card offering install and push, as the layout mounts it on every page."
+  @moduledoc "The push row this extension adds to the app card (`Bonfire.UI.Common.AppBannerLive`), as the layout mounts it on every page."
   use Bonfire.Notify.ConnCase, async: false
 
-  @banner "#app-banner"
-  @push_row "#push-settings-app-banner-push"
+  @row "#app-banner-push-row"
+  @push_settings "#push-settings-app-banner-push-settings"
 
   defp dashboard do
     user = fake_user!()
@@ -17,25 +17,26 @@ defmodule Bonfire.Notify.AppBannerTest do
       {:ok, view: dashboard()}
     end
 
-    test "is an empty shell until its hook sends the rows", %{view: view} do
-      assert has_element?(view, @banner)
-      refute has_element?(view, @push_row)
-      refute has_element?(view, "[data-app-banner-dismiss]")
+    test "is an empty, hidden shell until its hook sends whether it applies", %{view: view} do
+      assert has_element?(view, @row)
+      refute has_element?(view, "#{@row}[data-app-banner-row]")
+      refute has_element?(view, @push_settings)
     end
 
     test "shows the push offer once its hook says it applies", %{view: view} do
-      view |> element(@banner) |> render_hook("rows", %{"push" => true})
+      view |> element(@row) |> render_hook("push_row", %{"push" => true})
 
-      assert has_element?(view, @push_row)
-      assert has_element?(view, "#{@banner} button[phx-click=enable_push]")
+      assert has_element?(view, "#{@row}[data-app-banner-row]")
+      assert has_element?(view, "#{@row} button[phx-click=enable_push]")
+      assert has_element?(view, ~s(#{@row} [data-app-banner-dismiss="push"]))
     end
 
-    test "drops the card again when no row applies", %{view: view} do
-      view |> element(@banner) |> render_hook("rows", %{"push" => true, "install" => true})
-      view |> element(@banner) |> render_hook("rows", %{})
+    test "goes again when its hook says it no longer applies", %{view: view} do
+      view |> element(@row) |> render_hook("push_row", %{"push" => true})
+      view |> element(@row) |> render_hook("push_row", %{})
 
-      refute has_element?(view, @push_row)
-      refute has_element?(view, "[data-app-banner-dismiss]")
+      refute has_element?(view, "#{@row}[data-app-banner-row]")
+      refute has_element?(view, @push_settings)
     end
   end
 
@@ -49,8 +50,8 @@ defmodule Bonfire.Notify.AppBannerTest do
     end)
 
     view = dashboard()
-    view |> element(@banner) |> render_hook("rows", %{"push" => true})
+    view |> element(@row) |> render_hook("push_row", %{"push" => true})
 
-    refute has_element?(view, @push_row)
+    refute has_element?(view, @push_settings)
   end
 end
