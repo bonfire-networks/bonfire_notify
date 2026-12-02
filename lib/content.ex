@@ -91,7 +91,11 @@ defmodule Bonfire.Notify.Content do
   """
   # `prune: true` because what an activity is about varies by verb (a post, a person followed, an edge), and one shape that doesn't fit the list would otherwise raise and take every notification in the batch with it
   def preloaded(activity),
-    do: activity |> repo().maybe_preload(preloads(), prune: true) |> with_request_edge()
+    do:
+      activity
+      |> repo().maybe_preload(preloads(), prune: true)
+      |> with_request_edge()
+      |> with_experience_edge()
 
   defp preloads do
     Config.get(
@@ -118,6 +122,41 @@ defmodule Bonfire.Notify.Content do
       [activity, [:with_request_edge], [skip_boundary_check: true]],
       fallback_return: activity
     )
+  end
+
+  # an edge type can name what its activity was for (an answer to an event or an invitation, which are plain joins): extensions declare those as `edge_experiences`, and `Activities.experienced_as/3` reads the edge for it, as the notifications feed does. Loaded here, after the asks' edge, and only where none came with it (so an ask keeps its own), for the verbs such edges carry. One query for the activity, and none for any other verb
+  defp with_experience_edge(activity) do
+    verbs = Config.get([__MODULE__, :edge_experience_verbs], [:join])
+
+    table_ids =
+      Map.keys(Config.get([Bonfire.Social.Activities, :edge_experiences], %{}))
+
+    activity_id = uid(activity)
+
+    verb =
+      maybe_apply(Bonfire.Social.Activities, :verb_slug, [activity], fallback_return: nil)
+
+    if activity_id && table_ids != [] && verb in verbs && edge_missing?(activity) do
+      import Ecto.Query, only: [from: 2]
+
+      edge =
+        from(e in Bonfire.Data.Edges.Edge,
+          where: e.id == ^activity_id and e.table_id in ^table_ids
+        )
+        |> repo().one()
+
+      if edge, do: Map.put(activity, :edge, edge), else: activity
+    else
+      activity
+    end
+  end
+
+  defp edge_missing?(activity) do
+    case Map.get(activity, :edge) do
+      nil -> true
+      %Ecto.Association.NotLoaded{} -> true
+      _ -> false
+    end
   end
 
   # a direct message stores the verb `:create` like any other post, so what it is gets decided by what it is about. Config rather than code, since which object types mean which verb is data, and Phase 1's recipient-relative verb answers the same question for every surface at once
