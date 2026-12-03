@@ -27,7 +27,7 @@ defmodule Bonfire.Notify.Settings.NotificationPreferencesLive do
       class="btn btn-sm btn-outline mt-4"
     >{l("Send me a test digest")}</button>
 
-    {#case maybe_component(
+    {#case maybe_module(
         Bonfire.UI.Social.NotificationPreferencesLive,
         @__context__
       )}
