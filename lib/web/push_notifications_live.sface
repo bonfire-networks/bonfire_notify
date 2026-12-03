@@ -66,7 +66,7 @@
     </div>
   {#elseif @variant != :full && @current_device_subscribed}
     <div class="flex items-center gap-3 p-3 rounded-box bg-success/10 border border-success/20 mb-4">
-      <#Icon iconify="ph:success-duotone" class="size-5 text-success flex-shrink-0" />
+      <#Icon iconify="ph:check-circle-duotone" class="size-5 text-success flex-shrink-0" />
       <span class="text-sm text-base-content">{l("Push notifications enabled")}</span>
     </div>
     {!-- compact is an offer rather than a control panel, so it waits for the browser to report (no flash of a prompt that is about to vanish), shows nothing once this browser is subscribed, and nothing where the browser has blocked us --}
