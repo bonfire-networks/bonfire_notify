@@ -14,7 +14,6 @@ defmodule Bonfire.Notify.Digest do
   use Bonfire.Common.Config
   use Bonfire.Common.Settings
   use Bonfire.Common.Localise
-  import Untangle
   import Ecto.Query, only: [from: 2]
 
   alias Bonfire.Common.DatesTimes

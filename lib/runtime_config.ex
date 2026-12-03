@@ -1,8 +1,6 @@
 defmodule Bonfire.Notify.RuntimeConfig do
   @moduledoc "Config and helpers for this library"
 
-  import Untangle
-  require Bonfire.Common.Config
   use Bonfire.Common.Localise
 
   @behaviour Bonfire.Common.ConfigModule

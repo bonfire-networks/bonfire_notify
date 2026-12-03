@@ -18,7 +18,6 @@ defmodule Bonfire.Notify.Migrations do
     require Bonfire.Notify.UserPushSubscription.Migration
     Bonfire.Notify.UserPushSubscription.Migration.migrate_user_push_subscription(:down)
 
-    require Bonfire.Notify.PushDevice.Migration
     Bonfire.Notify.PushDevice.Migration.migrate_push_device(:down)
   end
 end

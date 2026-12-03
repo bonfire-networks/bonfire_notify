@@ -13,7 +13,6 @@ defmodule Bonfire.Notify.API.MastoPushAdapter do
 
   use Bonfire.Common.Utils
   import Untangle
-  import Ecto.Query
 
   alias Bonfire.API.GraphQL.RestAdapter
   alias Bonfire.Notify.PushDevice

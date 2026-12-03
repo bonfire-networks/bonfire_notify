@@ -13,7 +13,6 @@ defmodule Bonfire.Notify.UserPushSubscription do
 
   use Bonfire.Common.Utils
   use Bonfire.Common.Repo
-  require Needle.Changesets
   alias Bonfire.Notify.PushDevice
   alias Bonfire.Notify.UserPushSubscription
   alias Ecto.Changeset
