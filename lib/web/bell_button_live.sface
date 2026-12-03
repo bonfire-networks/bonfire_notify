@@ -41,7 +41,7 @@
               if(@enabled, do: @button_class_enabled || @button_class, else: @button_class),
               "btn btn-sm btn-circle touch-target-expanded"
             ),
-            "tooltip"
+            "tooltip tooltip-bottom"
           }
         >
           <span class="touch-target-hit-area" aria-hidden="true" />

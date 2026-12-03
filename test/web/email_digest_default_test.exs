@@ -30,7 +30,7 @@ defmodule Bonfire.Notify.EmailDigestDefaultTest do
       |> visit("/settings/instance/bonfire_notify")
       |> wait_async()
       |> within("#notification-email-digest-form", fn session ->
-        select(session, "#notification-email-digest", "Weekly", from: "Email digest")
+        select(session, "#notification-email-digest", "Weekly digest", from: "Email digest")
       end)
 
       assert frequency(someone) in [:weekly, "weekly"]
