@@ -18,14 +18,18 @@ defmodule Bonfire.Notify.Broadcast do
     to_circles = e(attrs, :to_circles, [])
 
     # check_permission(admin) is intentionally skipped here — broadcast/3 checks it
-    with {:ok, published} <-
-           Bonfire.Posts.publish(
+    with posts when not is_nil(posts) <- maybe_module(Bonfire.Posts),
+         {:ok, published} <-
+           posts.publish(
              post_attrs: attrs,
              context: admin,
              boundary: boundary,
              to_circles: to_circles
            ) do
       broadcast(admin, published, attrs)
+    else
+      nil -> {:error, :not_found}
+      other -> other
     end
   end
 

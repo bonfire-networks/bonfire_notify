@@ -114,11 +114,6 @@ defmodule Bonfire.Notify.Settings.PushNotificationsLive do
     {:noreply, push_to_own_hook(socket, "request_push_disable", %{})}
   end
 
-  # `push_event` reaches every hook on the page that listens for it, and this component can be on a page twice (the app banner beside settings or the getting-started step), where both would ask the browser and subscribe, leaving the first endpoint stored but stale. So the event names the hook it is for, and the others ignore it
-  defp push_to_own_hook(socket, event, payload) do
-    push_event(socket, event, Map.put(payload, :target, "push-settings-#{socket.assigns.id}"))
-  end
-
   @doc """
   What this browser holds, reported on mount, and the chance to make the two agree.
 
@@ -229,43 +224,6 @@ defmodule Bonfire.Notify.Settings.PushNotificationsLive do
      )}
   end
 
-  @doc "What to tell somebody whose subscribe failed: what went wrong, then what still reaches them."
-  def enable_failure_message(name, message, permission) do
-    [subscribe_guidance(name, message), still_works_note(permission)]
-    |> Enum.reject(&is_nil/1)
-    |> Enum.join(" ")
-  end
-
-  defp subscribe_guidance("AbortError", _message) do
-    l(
-      "Your browser could not set up push notifications: it could not reach a push service. That usually means this site is not served over HTTPS with a valid certificate, or the network is blocking the connection: another network, or a private window, is worth trying."
-    )
-  end
-
-  defp subscribe_guidance(name, _message)
-       when name in ["NotAllowedError", "PermissionDeniedError"] do
-    l(
-      "Your browser blocked notifications for this site. You can change that in its site settings."
-    )
-  end
-
-  defp subscribe_guidance(_name, message) do
-    l("Could not set up push notifications: %{error}", error: message)
-  end
-
-  # permission survives a failed subscribe, so say which of the two situations this is: notifications that arrive whenever a page is open, or none at all outside Bonfire
-  defp still_works_note("granted") do
-    l("Notifications will still appear while Bonfire is open in a tab on this device.")
-  end
-
-  defp still_works_note(permission) when permission in ["denied", "default"] do
-    l(
-      "Until you allow notifications in your browser, you will only see them inside the Bonfire page."
-    )
-  end
-
-  defp still_works_note(_), do: nil
-
   # removes this person's subscription to the device, leaving the device for anyone else who uses it
   def handle_event("remove_device", %{"id" => push_device_id}, socket) do
     user = current_user(socket.assigns)
@@ -304,6 +262,48 @@ defmodule Bonfire.Notify.Settings.PushNotificationsLive do
   def handle_event("push_not_supported", _params, socket) do
     {:noreply, assign(socket, push_supported: false, reported: true)}
   end
+
+  # `push_event` reaches every hook on the page that listens for it, and this component can be on a page twice (the app banner beside settings or the getting-started step), where both would ask the browser and subscribe, leaving the first endpoint stored but stale. So the event names the hook it is for, and the others ignore it
+  defp push_to_own_hook(socket, event, payload) do
+    push_event(socket, event, Map.put(payload, :target, "push-settings-#{socket.assigns.id}"))
+  end
+
+  @doc "What to tell somebody whose subscribe failed: what went wrong, then what still reaches them."
+  def enable_failure_message(name, message, permission) do
+    [subscribe_guidance(name, message), still_works_note(permission)]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join(" ")
+  end
+
+  defp subscribe_guidance("AbortError", _message) do
+    l(
+      "Your browser could not set up push notifications: it could not reach a push service. That usually means this site is not served over HTTPS with a valid certificate, or the network is blocking the connection: another network, or a private window, is worth trying."
+    )
+  end
+
+  defp subscribe_guidance(name, _message)
+       when name in ["NotAllowedError", "PermissionDeniedError"] do
+    l(
+      "Your browser blocked notifications for this site. You can change that in its site settings."
+    )
+  end
+
+  defp subscribe_guidance(_name, message) do
+    l("Could not set up push notifications: %{error}", error: message)
+  end
+
+  # permission survives a failed subscribe, so say which of the two situations this is: notifications that arrive whenever a page is open, or none at all outside Bonfire
+  defp still_works_note("granted") do
+    l("Notifications will still appear while Bonfire is open in a tab on this device.")
+  end
+
+  defp still_works_note(permission) when permission in ["denied", "default"] do
+    l(
+      "Until you allow notifications in your browser, you will only see them inside the Bonfire page."
+    )
+  end
+
+  defp still_works_note(_), do: nil
 
   # the confirmation IS a push, so turning it on proves the whole chain at the moment somebody cares, through the same channel a real notification uses. It also surfaces the layer browser permission does not cover: an operating system can suppress a browser's notifications entirely (macOS asks per browser), so permission can be granted and nothing ever appear
   defp confirm_by_pushing(%{push_device_id: push_device_id}, user_id) do

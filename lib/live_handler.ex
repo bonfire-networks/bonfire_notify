@@ -69,7 +69,9 @@ defmodule Bonfire.Notify.LiveHandler do
   def handle_event("broadcast", params, socket) do
     admin = current_user_required!(socket)
 
-    with {:ok, published} <- Bonfire.Posts.LiveHandler.publish_post(params, socket),
+    with posts_handler when not is_nil(posts_handler) <-
+           maybe_module(Bonfire.Posts.LiveHandler),
+         {:ok, published} <- posts_handler.publish_post(params, socket),
          {:ok, _published, count} <-
            Bonfire.Notify.Broadcast.broadcast(admin, published, params) do
       {:noreply,
