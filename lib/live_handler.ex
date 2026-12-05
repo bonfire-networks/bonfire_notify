@@ -9,7 +9,15 @@ defmodule Bonfire.Notify.LiveHandler do
   import Untangle
 
   @doc """
+  Handles the events of this extension, told apart by the first argument.
+
+  ## "send_test_digest"
+
   "Send me a test digest", for instance admins: their own digest, now, covering the last 30 days so there is plenty to look at. It does not touch the schedule. Checked here as well as by the button being shown only to admins, since an event can be sent without its button.
+
+  ## "set_email_digest"
+
+  The "Email digest" dropdown: saves it as any setting is saved (on the account, since the digest is one email per account), then moves this account's waiting digest to its new due time, or cancels it for Never. Not at instance scope, where it sets the default for everyone rather than the admin's own schedule.
   """
   def handle_event("send_test_digest", _params, socket) do
     account = current_account(socket)
@@ -35,9 +43,6 @@ defmodule Bonfire.Notify.LiveHandler do
     end
   end
 
-  @doc """
-  The "Email digest" dropdown: saves it as any setting is saved (on the account, since the digest is one email per account), then moves this account's waiting digest to its new due time, or cancels it for Never. Not at instance scope, where it sets the default for everyone rather than the admin's own schedule.
-  """
   def handle_event("set_email_digest", params, socket) do
     case Bonfire.Common.Settings.LiveHandler.handle_event("set", params, socket) do
       {:noreply, socket} ->
@@ -45,7 +50,7 @@ defmodule Bonfire.Notify.LiveHandler do
         scope = params["scope"] || e(assigns(socket), :scope, nil)
 
         if Bonfire.Common.Types.maybe_to_atom!(scope) != :instance,
-          do: Bonfire.Notify.Digest.reschedule(current_account(socket))
+          do: Bonfire.Notify.Digest.reschedule(current_account_or_id(socket))
 
         {:noreply, socket}
 

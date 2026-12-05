@@ -6,8 +6,8 @@ defmodule Bonfire.Notify.RuntimeConfig do
   @behaviour Bonfire.Common.ConfigModule
   def config_module, do: true
 
-  @yes? ~w(true yes 1)
-  @no? ~w(false no none 0)
+  # @yes? ~w(true yes 1)
+  # @no? ~w(false no none 0)
 
   def config do
     import Config

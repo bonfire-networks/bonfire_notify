@@ -115,6 +115,10 @@ defmodule Bonfire.Notify.Settings.PushNotificationsLive do
   end
 
   @doc """
+  Handles the events of the push panel. The ones that carry notes are described below.
+
+  ## "check_subscription"
+
   What this browser holds, reported on mount, and the chance to make the two agree.
 
   The browser is the truth about whether this device can receive anything, so a subscription it has that we have no row for is stored as it stands: that happens when an earlier registration never reached us, or a failed send pruned our row while the browser kept its subscription. Storing it is idempotent, since the same endpoint for the same person changes nothing, which matters because writing here re-renders the panel and re-mounts the hook.
@@ -122,6 +126,20 @@ defmodule Bonfire.Notify.Settings.PushNotificationsLive do
   The reverse (we have a row, the browser has nothing) is not acted on: nothing here says *which* of this person's devices this browser was, and removing the wrong one would unsubscribe another. Such a row is deactivated by its next failed send, which is what the health column in the device list is for.
 
   `permission` is kept as its own state because `denied` and "never asked" are different things to say: a blocked origin cannot be re-prompted, so offering a toggle there would be offering something that cannot work.
+
+  ## "push_subscription_disabled"
+
+  Turns push off for whoever asked, on the browser they asked from.
+
+  Their subscription, not the device: a browser can be signed into several accounts, and deleting the device row would silently unsubscribe the others. `WebPush.unsubscribe/2` removes the row only once nobody is subscribed to it, which is also the only moment the browser's own subscription is worth dropping.
+
+  ## "push_subscription_error"
+
+  Says what a failed subscribe means, in terms of what to do about it, and what still works.
+
+  A browser's own message is written for whoever wrote the browser: `AbortError` is what Firefox raises when it cannot reach a push service, and "AbortError" tells the person nothing they can act on. The technical detail (browser, worker state, protocol) still goes to the console for a bug report; what reaches the screen is the thing worth trying, plus what they get in the meantime.
+
+  Because permission is asked for before the subscribe, a subscribe that fails usually leaves permission granted, and that is not "nothing worked": notifications still appear whenever a page is open. So the message turns on permission, not on the failure alone, and the two cases read differently.
   """
   def handle_event("check_subscription", params, socket) do
     user = current_user(socket.assigns)
@@ -176,11 +194,6 @@ defmodule Bonfire.Notify.Settings.PushNotificationsLive do
     end
   end
 
-  @doc """
-  Turns push off for whoever asked, on the browser they asked from.
-
-  Their subscription, not the device: a browser can be signed into several accounts, and deleting the device row would silently unsubscribe the others. `WebPush.unsubscribe/2` removes the row only once nobody is subscribed to it, which is also the only moment the browser's own subscription is worth dropping.
-  """
   def handle_event("push_subscription_disabled", %{"endpoint" => endpoint}, socket) do
     user = current_user(socket.assigns)
 
@@ -206,13 +219,6 @@ defmodule Bonfire.Notify.Settings.PushNotificationsLive do
     end
   end
 
-  @doc """
-  Says what a failed subscribe means, in terms of what to do about it, and what still works.
-
-  A browser's own message is written for whoever wrote the browser: `AbortError` is what Firefox raises when it cannot reach a push service, and "AbortError" tells the person nothing they can act on. The technical detail (browser, worker state, protocol) still goes to the console for a bug report; what reaches the screen is the thing worth trying, plus what they get in the meantime.
-
-  Because permission is asked for before the subscribe, a subscribe that fails usually leaves permission granted, and that is not "nothing worked": notifications still appear whenever a page is open. So the message turns on permission, not on the failure alone, and the two cases read differently.
-  """
   def handle_event("push_subscription_error", %{"error" => error} = params, socket) do
     {:noreply,
      socket

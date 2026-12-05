@@ -295,7 +295,7 @@ defmodule Bonfire.Notify.Web.MastoStreamingWebSocket do
     end
   end
 
-  defp subscribe_to_stream(state, stream_name, opts \\ []) do
+  defp subscribe_to_stream(state, stream_name, opts) do
     tag = Keyword.get(opts, :tag)
     list = Keyword.get(opts, :list)
     stream_key = subscription_key(stream_name, tag, list)

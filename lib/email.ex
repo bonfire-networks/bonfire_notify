@@ -82,7 +82,9 @@ defmodule Bonfire.Notify.Email do
   A mailer that timed out or whose service refused is worth another attempt. A mailer with no configuration is not, since no number of retries configures one.
   """
   @impl Bonfire.Notify.Channel
-  def deliver(%{address: %Address{email_address: to}, user: reader}, content, _opts \\ [])
+  def deliver(target, content, opts \\ [])
+
+  def deliver(%{address: %Address{email_address: to}, user: reader}, content, _opts)
       when is_binary(to) do
     Bonfire.Notify.EmailContent.new(content, reader)
     |> Bonfire.Mailer.send_now(to)
