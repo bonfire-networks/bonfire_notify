@@ -15,8 +15,6 @@ defmodule Bonfire.Notify.ConnCase do
   this option is not recommended for other databases.
   """
 
-  import Bonfire.Common.Config, only: [repo: 0]
-
   use ExUnit.CaseTemplate
 
   using do

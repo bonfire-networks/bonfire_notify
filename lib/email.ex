@@ -63,7 +63,7 @@ defmodule Bonfire.Notify.Email do
   defp reader(user_id) do
     repo().get(Bonfire.Data.Identity.User, user_id)
     # `:peered` because rendering asks whether the reader is local (their own posts link differently from a remote one's)
-    |> repo().maybe_preload([:profile, character: [:peered]])
+    |> repo().maybe_preload([:profile, :settings, character: [:peered]])
   end
 
   defp addresses do
