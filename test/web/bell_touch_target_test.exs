@@ -19,7 +19,10 @@ defmodule Bonfire.Notify.BellTouchTargetTest do
 
       # the class of the element directly holding the hit-area span
       [_, class] =
-        Regex.run(~r/<\w+\b[^>]*\bclass="([^"]*)"[^>]*>\s*<span class="touch-target-hit-area"/, html) ||
+        Regex.run(
+          ~r/<\w+\b[^>]*\bclass="([^"]*)"[^>]*>\s*<span class="touch-target-hit-area"/,
+          html
+        ) ||
           flunk("no element holds the hit-area span in: #{html}")
 
       assert class =~ "custom-caller-class"
