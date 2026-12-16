@@ -8,6 +8,22 @@ defmodule Bonfire.Notify.Settings.NotificationPreferencesLive do
   """
   use Bonfire.UI.Common.Web, :stateless_component
 
+  Bonfire.Common.Settings.declare_settings_category(:notifications_preferences,
+    name: l("Notifications"),
+    parent: :notifications_section,
+    link: "/settings/user/bonfire_notify",
+    scopes: [:user],
+    order: 1
+  )
+
+  Bonfire.Common.Settings.declare_settings_category(:notifications_instance,
+    name: l("Notifications & announcements"),
+    parent: :notifications_section,
+    link: "/settings/instance/bonfire_notify",
+    scopes: [:instance],
+    order: 1
+  )
+
   declare_settings_component(l("Notifications"),
     icon: "ph:bell-ringing",
     description: l("What you are notified about, and how it reaches you")
@@ -24,7 +40,7 @@ defmodule Bonfire.Notify.Settings.NotificationPreferencesLive do
       id="send_test_digest"
       type="button"
       phx-click="Bonfire.Notify:send_test_digest"
-      class="btn btn-sm btn-outline mt-4"
+      class="btn btn-sm btn-outline my-4"
     >{l("Send me a test digest")}</button>
 
     {#case maybe_module(

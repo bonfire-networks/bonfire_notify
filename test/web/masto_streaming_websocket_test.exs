@@ -1046,7 +1046,7 @@ defmodule Bonfire.Notify.Web.MastoStreamingWebSocketTest do
           assert [account | _] = conversation["accounts"]
           assert is_binary(account["id"])
 
-          # read through GraphQL, as every other account (team-docs/plans/masto-pure-mappers.md, unit 3d):
+          # read through GraphQL, as every other account:
           # the stored canonical URI, as the fetched conversation shows it
           assert account["id"] == me.id
           assert account["username"] == me.character.username
