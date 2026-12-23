@@ -5,7 +5,7 @@
 >
   {#case if @enabled,
       do: @label_enabled || l("Stop notifying me"),
-      else: @label || l("Notify me about new posts")}
+      else: @label || l("Notify me")}
     {#match text}
       {#if !current_user_id(@__context__)}
       {#elseif @menu_item and is_nil(@enabled)}

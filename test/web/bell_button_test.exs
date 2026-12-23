@@ -1,6 +1,6 @@
 defmodule Bonfire.Notify.BellButtonTest do
   @moduledoc """
-  The bell on a profile: "Notify me about new posts", beside the follow button, shown only to someone who follows, and off until they press it.
+  The bell on a profile: "Notify me", beside the follow button, shown only to someone who follows, and off until they press it.
   """
   use Bonfire.Notify.ConnCase, async: true
   @moduletag :ui
@@ -26,12 +26,12 @@ defmodule Bonfire.Notify.BellButtonTest do
       conn
       |> visit("/@#{author.character.username}")
       |> wait_async()
-      |> assert_has("[data-role=bell_button]", text: "Notify me about new posts")
+      |> assert_has("[data-role=bell_button]", text: "Notify me")
 
     refute Bells.enabled?(reader, author)
 
     session
-    |> click_button("[data-role=bell_button] button", "Notify me about new posts")
+    |> click_button("[data-role=bell_button] button", "Notify me")
     |> assert_has("[data-role=bell_button]", text: "Stop notifying me")
 
     assert Bells.enabled?(reader, author)
@@ -45,7 +45,7 @@ defmodule Bonfire.Notify.BellButtonTest do
     |> visit("/@#{author.character.username}")
     |> wait_async()
     |> click_button("[data-role=bell_button] button", "Stop notifying me")
-    |> assert_has("[data-role=bell_button]", text: "Notify me about new posts")
+    |> assert_has("[data-role=bell_button]", text: "Notify me")
 
     refute Bells.enabled?(reader, author)
   end
@@ -55,7 +55,7 @@ defmodule Bonfire.Notify.BellButtonTest do
     conn
     |> visit("/@#{author.character.username}")
     |> wait_async()
-    |> click_button("[data-role=bell_button] button", "Notify me about new posts")
+    |> click_button("[data-role=bell_button] button", "Notify me")
     |> assert_has("[data-role=bell_button]", text: "Stop notifying me")
 
     assert Bells.enabled?(reader, author)
@@ -174,7 +174,7 @@ defmodule Bonfire.Notify.BellButtonTest do
     conn
     |> visit("/group/#{group.id}")
     |> wait_async()
-    |> click_button("[data-role=bell_button] button", "Notify me about new posts")
+    |> click_button("[data-role=bell_button] button", "Notify me")
     |> assert_has("[data-role=bell_button]", text: "Stop notifying me")
 
     assert Bells.enabled?(reader, group)
@@ -209,7 +209,7 @@ defmodule Bonfire.Notify.BellButtonTest do
     conn
     |> visit("/group/#{group.id}")
     |> wait_async()
-    |> click_button("[data-role=bell_button] button", "Notify me about new posts")
+    |> click_button("[data-role=bell_button] button", "Notify me")
     |> assert_has("[data-role=group_topics_picker]", text: "Seed swap")
     |> assert_has("[data-role=group_topics_picker]", text: "Tool library")
     # already ringing: the bell in its on state, not a locked checkbox
@@ -286,7 +286,7 @@ defmodule Bonfire.Notify.BellButtonTest do
     conn
     |> visit("/group/#{group.id}")
     |> wait_async()
-    |> click_button("[data-role=bell_button] button", "Notify me about new posts")
+    |> click_button("[data-role=bell_button] button", "Notify me")
     |> assert_has("#{row} [data-id=follow]")
     |> assert_has("#{row} input[type=checkbox][disabled]")
     |> click_button("#{row} [data-id=follow]", "")

@@ -1,6 +1,6 @@
 defmodule Bonfire.Notify.Web.BellButtonLive do
   @moduledoc """
-  A bell: "Notify me about new posts" on a person or group (or replies, on a thread). Off until pressed.
+  A bell: "Notify me" on a person or group (or replies, on a thread). Off until pressed.
 
   Where it is shown is the caller's choice, not this component's: the follow button renders it once someone follows, but nothing here requires following. A caller that already knows whether the bell is on passes `enabled`, and otherwise it is asked once.
 
