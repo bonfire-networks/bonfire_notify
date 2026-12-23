@@ -224,7 +224,7 @@ defmodule Bonfire.Notify.Web.MastoPushApiTest do
         |> get("/api/v1/push/subscription")
         |> json_response(404)
 
-      assert response["error"] =~ "Not found"
+      assert response["error"] =~ "Not Found"
     end
 
     test "returns the current subscription", %{conn: conn} do
@@ -248,7 +248,7 @@ defmodule Bonfire.Notify.Web.MastoPushApiTest do
         |> get("/api/v1/push/subscription")
         |> json_response(404)
 
-      assert response["error"] =~ "Not found"
+      assert response["error"] =~ "Not Found"
     end
 
     test "returns 401 without authorization", %{} do
@@ -291,7 +291,7 @@ defmodule Bonfire.Notify.Web.MastoPushApiTest do
         |> put("/api/v1/push/subscription", %{"data" => %{"policy" => "all"}})
         |> json_response(404)
 
-      assert response["error"] =~ "Not found"
+      assert response["error"] =~ "Not Found"
     end
 
     test "returns 401 without authorization", %{} do
@@ -317,7 +317,7 @@ defmodule Bonfire.Notify.Web.MastoPushApiTest do
         |> get("/api/v1/push/subscription")
         |> json_response(404)
 
-      assert response["error"] =~ "Not found"
+      assert response["error"] =~ "Not Found"
     end
 
     test "returns 200 even when no subscription exists (per Mastodon spec)", %{conn: conn} do
