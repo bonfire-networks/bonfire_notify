@@ -269,10 +269,7 @@ defmodule Bonfire.Notify.BellButtonTest do
     refute Bells.enabled?(reader, group), "control: the group's own bell went off"
   end
 
-  # a mirrored topic's posts only arrive through a follow: it is listed with the Follow button and a locked bell checkbox, which unlocks once the Follow is sent
-  if !Bonfire.Common.Extend.extension_enabled?(:bonfire_ui_groups),
-    do: @tag(skip: "opens a group's page, which needs `bonfire_ui_groups`")
-
+  # a mirrored topic's posts only arrive through a follow: it is listed with the Follow button and a locked bell checkbox, which unlocks once the Follow is sent, without waiting for the other server to accept it
   test "in the bell modal, following a mirrored topic unlocks its bell", %{
     conn: conn,
     reader: reader,
@@ -295,14 +292,15 @@ defmodule Bonfire.Notify.BellButtonTest do
 
     row = "[data-role=group_topics_picker] [data-topic-id='#{topic.id}']"
 
+    # the group's own address, which every flavour has a page for
     conn
-    |> visit("/group/#{group.id}")
+    |> visit(Bonfire.Common.URIs.path(group))
     |> wait_async()
     |> click_button("[data-role=bell_button] button", "Notify me")
     |> assert_has("#{row} [data-id=follow]")
     |> assert_has("#{row} input[type=checkbox][disabled]")
     |> click_button("#{row} [data-id=follow]", "")
-    |> assert_has("#{row} [data-id=unfollow]")
+    |> assert_has("#{row} [data-id=unfollow]", text: "Requested")
     |> refute_has("#{row} input[type=checkbox][disabled]")
     |> check("Over there")
     |> click_button("[data-role=group_topics_picker_submit]", "Notify me")
