@@ -33,6 +33,12 @@ defmodule Bonfire.Notify.PushStepTest do
         sidebar: [:getting_started]
       )
 
+      # and a flavour chooses which steps the checklist offers
+      Process.put(
+        [:bonfire_ui_common, Bonfire.UI.Common.WidgetGettingStartedLive, :actions],
+        [:notifications]
+      )
+
       user = fake_user!()
       {:ok, view, _html} = live(conn(user: user, account: user.account), "/dashboard")
       {:ok, view: view}

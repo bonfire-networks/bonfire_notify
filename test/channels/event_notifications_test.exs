@@ -6,6 +6,9 @@ defmodule Bonfire.Notify.EventNotificationsTest do
   """
   use Bonfire.Notify.DataCase, async: false
 
+  if !Bonfire.Common.Extend.extension_enabled?(:bonfire_gatherings),
+    do: @moduletag(skip: "needs events, from `bonfire_gatherings`")
+
   use Bonfire.Common.E
 
   alias Bonfire.Notify.WebPush

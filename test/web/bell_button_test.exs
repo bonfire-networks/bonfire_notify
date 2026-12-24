@@ -160,6 +160,9 @@ defmodule Bonfire.Notify.BellButtonTest do
     refute has_element?(view, "#{reply_menu} [data-role=bell_menu_item]")
   end
 
+  if !Bonfire.Common.Extend.extension_enabled?(:bonfire_ui_groups),
+    do: @tag(skip: "opens a group's page, which needs `bonfire_ui_groups`")
+
   test "a local group has a bell for its new posts, without joining it", %{
     conn: conn,
     reader: reader,
@@ -181,6 +184,9 @@ defmodule Bonfire.Notify.BellButtonTest do
   end
 
   # a bell covers only what it is on, so after the group's own bell a modal offers its topics' bells, none ticked, with those already ringing shown ticked and locked
+  if !Bonfire.Common.Extend.extension_enabled?(:bonfire_ui_groups),
+    do: @tag(skip: "opens a group's page, which needs `bonfire_ui_groups`")
+
   test "the bell on a group with topics offers their bells, and rings only the ticked ones", %{
     conn: conn,
     reader: reader,
@@ -227,6 +233,9 @@ defmodule Bonfire.Notify.BellButtonTest do
     assert Bells.enabled?(reader, t3)
   end
 
+  if !Bonfire.Common.Extend.extension_enabled?(:bonfire_ui_groups),
+    do: @tag(skip: "opens a group's page, which needs `bonfire_ui_groups`")
+
   test "turning the bell off on a group lists the topics whose bell is on, to stop those too", %{
     conn: conn,
     reader: reader,
@@ -261,6 +270,9 @@ defmodule Bonfire.Notify.BellButtonTest do
   end
 
   # a mirrored topic's posts only arrive through a follow: it is listed with the Follow button and a locked bell checkbox, which unlocks once the Follow is sent
+  if !Bonfire.Common.Extend.extension_enabled?(:bonfire_ui_groups),
+    do: @tag(skip: "opens a group's page, which needs `bonfire_ui_groups`")
+
   test "in the bell modal, following a mirrored topic unlocks its bell", %{
     conn: conn,
     reader: reader,
