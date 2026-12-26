@@ -41,16 +41,24 @@ defmodule Bonfire.Notify.Web.StreamingControllerTest do
         StreamingController.stream(conn, %{})
       end)
 
-    # Wait for send_chunked, then give the controller time to
-    # finish PubSub.subscribe before the test broadcasts
-    assert_receive {:plug_conn, :sent}, 2_000
-    Process.sleep(200)
+    await_subscribed(task, user)
 
     {task, topic}
   end
 
+  # Waits until the controller listens to the user's feeds, so nothing the test broadcasts is missed. The unseen count is the last topic it subscribes to.
+  defp await_subscribed(task, user) do
+    assert_receive {:plug_conn, :sent}, 2_000
+
+    last_topic = "unseen_count:#{notification_topic(user)}"
+
+    assert eventually(fn -> last_topic in Registry.keys(Bonfire.Common.PubSub, task.pid) end),
+           "the controller did not subscribe to the user's feeds"
+  end
+
   # Sends :stop_streaming to break the controller's receive loop,
   # awaits the Task, and returns the accumulated SSE chunk data.
+  # Needs no wait first: what this process broadcast is already in the controller's mailbox, ahead of :stop_streaming.
   defp stop_and_read_chunks(task) do
     send(task.pid, :stop_streaming)
     conn = Task.await(task, 5_000)
@@ -176,8 +184,6 @@ defmodule Bonfire.Notify.Web.StreamingControllerTest do
          }}
       )
 
-      # Let the controller process the message
-      Process.sleep(100)
       chunks = stop_and_read_chunks(task)
 
       # Verify SSE wire format
@@ -204,7 +210,6 @@ defmodule Bonfire.Notify.Web.StreamingControllerTest do
         {:new_message, %{feed_ids: [topic], thread_id: "thread_xyz"}}
       )
 
-      Process.sleep(100)
       chunks = stop_and_read_chunks(task)
 
       assert chunks =~ "event: message\n"
@@ -240,8 +245,6 @@ defmodule Bonfire.Notify.Web.StreamingControllerTest do
         Bonfire.Notify.Worker.perform(job)
       end
 
-      # Give the notification pipeline time to broadcast
-      Process.sleep(500)
       chunks = stop_and_read_chunks(task)
 
       events = parse_sse_events(chunks)
@@ -271,8 +274,7 @@ defmodule Bonfire.Notify.Web.StreamingControllerTest do
             StreamingController.stream(conn, %{})
           end)
 
-        assert_receive {:plug_conn, :sent}, 2_000
-        Process.sleep(100)
+        await_subscribed(task, me)
 
         {:ok, _message} =
           Bonfire.Messages.send(
@@ -281,7 +283,6 @@ defmodule Bonfire.Notify.Web.StreamingControllerTest do
             [me.id]
           )
 
-        Process.sleep(500)
         chunks = stop_and_read_chunks(task)
 
         events = parse_sse_events(chunks)
